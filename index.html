@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>30 Dias de Gratidão - Instituto Chui Calonego</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde-escuro: #2E3B1F;
+            --cobre: #AC7644;
+            --sage: #A7B59A;
+            --verde-claro: #D6D9C7;
+            --offwhite: #F9F3E5;
+            --white: #FFFFFF;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'DM Sans', sans-serif; 
+            background-color: var(--offwhite); 
+            color: var(--verde-escuro);
+            display: flex; justify-content: center;
+        }
+
+        #app { width: 100%; max-width: 450px; min-height: 100vh; background: var(--offwhite); position: relative; }
+
+        /* Header */
+        header { 
+            background: var(--verde-escuro); color: var(--white); 
+            padding: 40px 20px; text-align: center; 
+            border-radius: 0 0 30px 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .brand { font-size: 10px; letter-spacing: 2px; opacity: 0.8; margin-bottom: 8px; text-transform: uppercase; }
+        h1 { font-size: 24px; margin-bottom: 20px; }
+
+        /* Barra de Progresso */
+        .progress-box { background: rgba(255,255,255,0.1); border-radius: 10px; padding: 15px; }
+        .bar-bg { background: rgba(255,255,255,0.2); height: 6px; border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+        .bar-fill { background: var(--cobre); height: 100%; width: 0%; transition: width 0.5s; }
+        .progress-info { font-size: 12px; opacity: 0.9; }
+
+        /* Grid de Dias */
+        .days-container { padding: 20px; }
+        .week-title { margin: 20px 0 10px; font-size: 16px; border-left: 3px solid var(--cobre); padding-left: 10px; color: var(--cobre); }
+        .days-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        .day-card { 
+            aspect-ratio: 1; background: var(--white); border: 1px solid var(--verde-claro); 
+            border-radius: 12px; display: flex; align-items: center; justify-content: center; 
+            font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+        .day-card.done { background: var(--sage) !important; color: white; border-color: var(--sage); }
+
+        /* Tela de Detalhes */
+        .page { display: none; padding: 20px; animation: fadeIn 0.3s; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .back-btn { color: var(--cobre); cursor: pointer; margin-bottom: 20px; display: inline-block; font-weight: bold; }
+        .mission-card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); text-align: center; }
+        .cat-tag { font-size: 12px; color: var(--sage); font-weight: bold; text-transform: uppercase; margin-bottom: 10px; display: block; }
+        .mission-title { font-size: 20px; margin-bottom: 15px; }
+        .mission-desc { font-size: 14px; line-height: 1.6; color: #555; margin-bottom: 20px; text-align: left; }
+        
+        .verse-box { background: var(--offwhite); padding: 15px; border-radius: 10px; text-align: left; margin-bottom: 20px; border-left: 4px solid var(--verde-escuro); }
+        .verse-text { font-style: italic; font-size: 14px; margin-bottom: 5px; }
+        .verse-ref { font-weight: bold; font-size: 12px; }
+
+        .btn-main { 
+            width: 100%; padding: 18px; border: none; border-radius: 12px; 
+            font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s;
+            background: var(--verde-escuro); color: white;
+        }
+        .btn-main.is-done { background: var(--sage); }
+
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- TELA INICIAL -->
+    <div id="home-page" class="page active">
+        <header>
+            <div class="brand">Instituto Chui Calonego</div>
+            <h1>30 Dias de Gratidão</h1>
+            <div class="progress-box">
+                <div class="bar-bg"><div id="progress-bar" class="bar-fill"></div></div>
+                <div class="progress-info"><span id="done-count">0</span> de 30 missões concluídas</div>
+            </div>
+        </header>
+
+        <div class="days-container" id="weeks-list">
+            <!-- Gerado via JS -->
+        </div>
+    </div>
+
+    <!-- TELA DE DETALHES -->
+    <div id="detail-page" class="page">
+        <div class="back-btn" onclick="showHome()">← Voltar</div>
+        <div class="mission-card" id="mission-content">
+            <!-- Gerado via JS -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // DADOS DO APP (Exatamente como enviado)
+    const PLAN = [
+        { day: 1, week: 1, catName: "Journaling", task: "Liste 3 bênçãos do dia", desc: "Ao final do dia, escreva 3 coisas boas que aconteceram hoje, por menores que sejam. Pode ser um café quentinho, um sorriso de alguém ou simplesmente estar vivo.", verse: "1 Tessalonicenses 5:18", verseText: '"Em tudo dai graças, porque esta é a vontade de Deus em Cristo Jesus para convosco."', reflection: "Paulo escreveu isso em meio a perseguições. Gratidão não depende das circunstâncias, mas da nossa decisão de reconhecer a bondade de Deus." },
+        { day: 2, week: 1, catName: "Expressão", task: "Agradeça alguém pessoalmente", desc: "Escolha uma pessoa importante e diga pessoalmente o quanto ela significa para você. Seja específico sobre o que ela faz que te impacta.", verse: "Colossenses 3:15", verseText: '"E a paz de Cristo domine em vossos corações; e sede agradecidos."', reflection: "A paz de Cristo nos leva à gratidão. Quando reconhecemos a paz que Ele nos dá, naturalmente expressamos isso aos outros." },
+        { day: 3, week: 1, catName: "Mindfulness", task: "Dia sem reclamar", desc: "Passe o dia sem reclamar. Quando sentir vontade, substitua por algo pelo qual é grato. Use um elástico no pulso como lembrete.", verse: "Filipenses 2:14-15", verseText: '"Fazei todas as coisas sem murmurações nem contendas, para que sejais irrepreensíveis."', reflection: "A murmuração nos afasta da luz de Deus. Eliminar reclamações abre espaço para a gratidão genuína." },
+    ];
+
+    // Simulação dos 30 dias para o funcionamento completo
+    for(let i=4; i<=30; i++) {
+        PLAN.push({ day: i, week: Math.ceil(i/7), catName: "Missão", task: "Tarefa do Dia " + i, desc: "Continue sua jornada de gratidão com o Instituto Chui Calonego.", verse: "Salmos 100:4", verseText: '"Entrai pelas portas dele com gratidão."', reflection: "A gratidão abre portas." });
+    }
+
+    let completedTasks = JSON.parse(localStorage.getItem('chui_tasks')) || [];
+
+    function renderHome() {
+        const list = document.getElementById('weeks-list');
+        list.innerHTML = '';
+        
+        for(let w=1; w<=4; w++) {
+            list.innerHTML += `<div class="week-title">Semana ${w}</div>`;
+            let grid = '<div class="days-grid">';
+            PLAN.filter(d => d.week === w).forEach(d => {
+                const isDone = completedTasks.includes(d.day) ? 'done' : '';
+                grid += `<div class="day-card ${isDone}" onclick="showDetail(${d.day})">${completedTasks.includes(d.day) ? '✓' : d.day}</div>`;
+            });
+            grid += '</div>';
+            list.innerHTML += grid;
+        }
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const count = completedTasks.length;
+        document.getElementById('done-count').innerText = count;
+        document.getElementById('progress-bar').style.width = (count / 30 * 100) + '%';
+    }
+
+    function showDetail(dayId) {
+        const day = PLAN.find(d => d.day === dayId);
+        const isDone = completedTasks.includes(dayId);
+        
+        const content = document.getElementById('mission-content');
+        content.innerHTML = `
+            <span class="cat-tag">${day.catName} • Dia ${day.day}</span>
+            <h2 class="mission-title">${day.task}</h2>
+            <p class="mission-desc">${day.desc}</p>
+            <div class="verse-box">
+                <p class="verse-text">${day.verseText}</p>
+                <p class="verse-ref">${day.verse}</p>
+            </div>
+            <button class="btn-main ${isDone ? 'is-done' : ''}" onclick="toggleTask(${day.day})">
+                ${isDone ? '✓ Realizado (Retirar)' : 'Marcar como Realizado'}
+            </button>
+        `;
+
+        document.getElementById('home-page').classList.remove('active');
+        document.getElementById('detail-page').classList.add('active');
+    }
+
+    function toggleTask(dayId) {
+        if (completedTasks.includes(dayId)) {
+            completedTasks = completedTasks.filter(id => id !== dayId);
+        } else {
+            completedTasks.push(dayId);
+        }
+        localStorage.setItem('chui_tasks', JSON.stringify(completedTasks));
+        showDetail(dayId); // Atualiza o botão
+    }
+
+    function showHome() {
+        renderHome();
+        document.getElementById('detail-page').classList.remove('active');
+        document.getElementById('home-page').classList.add('active');
+    }
+
+    renderHome();
+</script>
+
+</body>
+</html>

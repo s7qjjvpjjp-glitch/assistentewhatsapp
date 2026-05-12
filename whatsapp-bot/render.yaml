@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: medassist-whatsapp
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: SKIP_TWILIO_VALIDATION
+        value: false
